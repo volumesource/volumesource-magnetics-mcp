@@ -1,0 +1,10 @@
+[project]
+name = "volumesource-magnetics-mcp"
+version = "1.0.0"
+description = "Zero-dependency MCP server for Volume Source Electronics magnetic components (1,447 parts + 812 cross-references + DC/DC calculator)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+
+[project.scripts]
+volumesource-magnetics-mcp = "server:main"
