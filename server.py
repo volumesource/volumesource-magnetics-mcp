@@ -253,6 +253,7 @@ class Catalog:
         i_rms = round(math.sqrt(i_avg ** 2 + (delta_i ** 2) / 12.0), 3)
 
         # Recommend verified power inductors with >=1.15x Isat headroom & >=1.05x Irms headroom
+        # Mini-REDEXPERT enrichment: DC copper loss (mW), saturation/RMS headroom (%), PCB footprint area (mm^2)
         candidates = []
         for p in self.parts:
             if p["family"] != "power_inductor" or p["inductance_uh"] is None:
@@ -263,11 +264,51 @@ class Catalog:
                 continue
             if p["isat_a"] is not None and p["isat_a"] < i_peak * 1.15:
                 continue
-            candidates.append(p)
+            enriched = dict(p)
+            dc_loss_mw = (
+                round((i_rms ** 2) * p["dcr_max_ohm"] * 1000.0, 1)
+                if p.get("dcr_max_ohm") is not None
+                else None
+            )
+            isat_margin = (
+                round(((p["isat_a"] / i_peak) - 1.0) * 100.0, 1)
+                if p.get("isat_a") is not None and i_peak > 0
+                else None
+            )
+            irms_margin = (
+                round(((p["irms_a"] / i_rms) - 1.0) * 100.0, 1)
+                if p.get("irms_a") is not None and i_rms > 0
+                else None
+            )
+            area_mm2 = (
+                round(p["length_mm"] * p["width_mm"], 1)
+                if p.get("length_mm") and p.get("width_mm")
+                else None
+            )
+            enriched["dc_copper_loss_mw"] = dc_loss_mw
+            enriched["isat_headroom_pct"] = isat_margin
+            enriched["irms_headroom_pct"] = irms_margin
+            enriched["footprint_area_mm2"] = area_mm2
+            enriched["badges"] = []
+            candidates.append(enriched)
         candidates.sort(key=lambda x: (
             abs(x["inductance_uh"] - l_uh) / max(l_uh, 0.1),
-            x["dcr_max_mohm"] if x["dcr_max_mohm"] is not None else 1e9,
+            x["dc_copper_loss_mw"] if x["dc_copper_loss_mw"] is not None else 1e9,
         ))
+        top = candidates[:8]
+        losses = [c["dc_copper_loss_mw"] for c in top if c["dc_copper_loss_mw"] is not None]
+        areas = [c["footprint_area_mm2"] for c in top if c["footprint_area_mm2"] is not None]
+        margins = [c["isat_headroom_pct"] for c in top if c["isat_headroom_pct"] is not None]
+        min_loss = min(losses) if losses else None
+        min_area = min(areas) if areas else None
+        max_margin = max(margins) if margins else None
+        for c in top:
+            if min_loss is not None and c["dc_copper_loss_mw"] == min_loss:
+                c["badges"].append("Lowest DC Loss")
+            if min_area is not None and c["footprint_area_mm2"] == min_area:
+                c["badges"].append("Smallest Footprint")
+            if max_margin is not None and c["isat_headroom_pct"] == max_margin:
+                c["badges"].append("Highest Isat Margin")
         return {
             "topology": topo,
             "inputs": {"vin_v": vin, "vout_v": vout, "iout_a": iout, "fsw_khz": fsw_khz, "ripple_ratio": ripple},
@@ -278,8 +319,8 @@ class Catalog:
                 "inductor_rms_current_a": i_rms,
                 "inductor_peak_current_a": i_peak,
             },
-            "recommended_volume_source_parts": candidates[:8],
-            "note": "Verify core loss, DC bias curve, and thermal rise on your PCB using the official approval specification.",
+            "recommended_volume_source_parts": top,
+            "note": "DC copper loss is Irms^2 * DCR_max (nominal at 25C). Verify AC core loss, DC bias curve, and thermal rise on your PCB with the official approval specification.",
         }
 
     def get_designer_sample_kit(self, _args: dict[str, Any]) -> dict[str, Any]:
@@ -300,7 +341,8 @@ class Catalog:
             "how_to_request": {
                 "email": "yhp@volumesz.com.cn",
                 "whatsapp": "+852 5958 5052",
-                "web_form": f"{BASE_URL}/contact.html?about=Designer%20Sample%20Kit%20(20%20Parts)",
+                "sample_kit_page": f"{BASE_URL}/sample-kit/",
+                "web_form": f"{BASE_URL}/sample-kit/",
             },
             "parts": items,
         }
@@ -432,7 +474,7 @@ def main() -> None:
                 "result": {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "volumesource-magnetics-mcp", "version": "1.0.0"},
+                    "serverInfo": {"name": "volumesource-magnetics-mcp", "version": "1.2.0"},
                 },
             }, framing)
         elif method == "notifications/initialized":

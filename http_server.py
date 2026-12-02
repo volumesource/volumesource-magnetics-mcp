@@ -36,7 +36,7 @@ if str(HERE) not in sys.path:
 
 from server import BASE_URL, DISCLAIMER, TOOLS, Catalog  # noqa: E402
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 MAX_BODY_BYTES = 32 * 1024
 RATE_LIMIT_PER_MIN = 60
 RATE_BURST = 20
