@@ -6,6 +6,15 @@ Give Claude Desktop, Cursor, Windsurf, Cline, or any MCP-compatible engineering 
 - **100% offline & fast**: Runs locally via stdio in milliseconds; no API keys needed
 - **100% live PDF datasheets**: Every part includes verified direct HTTPS PDF & product links
 
+
+## Glama MCP Server Listing
+
+[![volumesource/volumesource-magnetics-mcp MCP server](https://glama.ai/mcp/servers/volumesource/volumesource-magnetics-mcp/badges/score.svg)](https://glama.ai/mcp/servers/volumesource/volumesource-magnetics-mcp)
+
+View this server on [Glama MCP Servers](https://glama.ai/mcp/servers/volumesource/volumesource-magnetics-mcp) to:
+- browse the server's tools and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
+
 ## Tools Included
 1. `search_inductors` — Filter 1,447 parts by inductance (µH), impedance (Ω), Irms, Isat, max DCR (mΩ), L×W×H size (mm), family, or series (`VEPD`, `VENR`, `VERH`, `VE`, `VETKS`, `VETG`, `VECB`, `VECW`, `VEFH`, `VEFW`)
 2. `find_competitor_alternatives` — Cross-reference Sumida, Sunlord, Bourns, Coilcraft, TDK, and Würth Elektronik part numbers (812 verified comparisons)
