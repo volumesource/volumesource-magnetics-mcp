@@ -28,12 +28,12 @@ Repository = "https://github.com/volumesource/volumesource-magnetics-mcp"
 "Hugging Face Space" = "https://huggingface.co/spaces/volumesource/magnetics-ai-selector"
 
 [project.scripts]
-volumesource-magnetics-mcp = "server:main"
-volumesource-magnetics-http = "http_server:main"
+volumesource-magnetics-mcp = "volumesource_magnetics_mcp.server:main"
+volumesource-magnetics-http = "volumesource_magnetics_mcp.http_server:main"
 
 [tool.setuptools]
-py-modules = ["server", "http_server"]
+packages = ["volumesource_magnetics_mcp"]
 include-package-data = true
 
 [tool.setuptools.package-data]
-"*" = ["catalog_bundle.json"]
+volumesource_magnetics_mcp = ["catalog_bundle.json"]

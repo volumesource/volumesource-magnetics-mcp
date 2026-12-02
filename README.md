@@ -36,8 +36,21 @@ Connect any MCP client that supports remote HTTP servers directly to:
 }
 ```
 
-## Option 2: Local Offline stdio (Claude Desktop / Cursor)
-Add to `claude_desktop_config.json` or `.cursor/mcp.json`:
+## Option 2: 1-Line Install via PyPI / `uvx` (Claude Desktop / Cursor)
+Install with `pip install volumesource-magnetics-mcp` or run directly with `uvx`:
+
+```json
+{
+  "mcpServers": {
+    "volumesource-magnetics": {
+      "command": "uvx",
+      "args": ["volumesource-magnetics-mcp"]
+    }
+  }
+}
+```
+
+Or run locally from source (`server.py` with zero external dependencies):
 
 ```json
 {
